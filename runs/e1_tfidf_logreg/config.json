@@ -1,0 +1,40 @@
+{
+  "name": "e1_tfidf_logreg",
+  "config": {
+    "data_config": "configs/data.yaml",
+    "run_name": "e1_tfidf_logreg",
+    "run_dir": "runs/e1_tfidf_logreg",
+    "seed": 42,
+    "tfidf": {
+      "ngram_range": [
+        1,
+        2
+      ],
+      "min_df": 3,
+      "max_df": 0.9,
+      "max_features": 300000,
+      "sublinear_tf": true
+    },
+    "logreg": {
+      "solver": "saga",
+      "max_iter": 300,
+      "tol": 0.001
+    },
+    "grid": {
+      "C": [
+        1.0,
+        4.0,
+        16.0
+      ],
+      "class_weight": [
+        null,
+        "balanced"
+      ]
+    },
+    "n_jobs": 6
+  },
+  "started": "2026-12-02 02:39:16",
+  "python": "3.14.7",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "git_commit": null
+}

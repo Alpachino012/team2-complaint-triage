@@ -1,0 +1,104 @@
+{
+  "generated": "2026-12-02 22:53",
+  "smoke": false,
+  "main_run": "e4_deberta_hier_s42",
+  "members": [
+    "e4_deberta_hier_s42",
+    "e4_deberta_hier_s1",
+    "e4_deberta_hier_s2",
+    "e4_deberta_hier_s3",
+    "e4_deberta_hier_s4"
+  ],
+  "headline_system": "ensemble",
+  "data": {
+    "n_raw": 1031863,
+    "n_with_narrative": 291574,
+    "n_without_narrative": 740289,
+    "first_narrative_date": "2015-03-19",
+    "dedup_rows_dropped": 18565,
+    "dedup_rows_before": 127587,
+    "sizes": {
+      "old_era": 156049,
+      "ood_test": 1662,
+      "ood_train": 1423,
+      "ood_val": 442,
+      "test": 35129,
+      "train": 63030,
+      "val": 7336
+    },
+    "n_classes": {
+      "product": 8,
+      "issue": 48,
+      "subissue": 105
+    },
+    "n_pairs": 91,
+    "n_triples": 269,
+    "splits": {
+      "train_end": "2017-11-30",
+      "val_end": "2017-12-31",
+      "test_end": "2018-04-30"
+    },
+    "ood_products": [
+      "Money transfer, virtual currency, or money service"
+    ]
+  },
+  "comparison": {
+    "val": {
+      "rows": {
+        "E1 TF-IDF + LR": {
+          "product_acc": 0.8323,
+          "product_f1": 0.8055,
+          "product_wf1": 0.8321,
+          "product_ece": 0.0376,
+          "issue_acc": 0.554,
+          "issue_f1": 0.4468,
+          "issue_wf1": 0.554,
+          "issue_ece": 0.0637,
+          "subissue_acc": 0.4626,
+          "subissue_f1": 0.3088,
+          "subissue_wf1": 0.4498,
+          "subissue_ece": 0.0726,
+          "routing_acc": 0.5288,
+          "routing_aurc": 0.3009,
+          "all3_acc": 0.3616,
+          "valid_triple": 0.7425
+        },
+        "E1 + hier. decoding": {
+          "product_acc": 0.836,
+          "product_f1": 0.8073,
+          "product_wf1": 0.8355,
+          "product_ece": 0.0928,
+          "issue_acc": 0.5683,
+          "issue_f1": 0.453,
+          "issue_wf1": 0.5619,
+          "issue_ece": 0.1876,
+          "subissue_acc": 0.4666,
+          "subissue_f1": 0.3112,
+          "subissue_wf1": 0.4554,
+          "subissue_ece": 0.1459,
+          "routing_acc": 0.5551,
+          "routing_aurc": 0.2894,
+          "all3_acc": 0.4239,
+          "valid_triple": 1.0
+        }
+      },
+      "single_seed_spread": {},
+      "n_seeds": 0
+    },
+    "test": {
+      "rows": {},
+      "single_seed_spread": {},
+      "n_seeds": 0
+    }
+  },
+  "calibration": {},
+  "skipped": [
+    "ood: missing runs/e4_deberta_hier_s42/preds_train.npz",
+    "deploy: missing validation predictions of the main model",
+    "per_class: missing headline system ensemble on test",
+    "selective: missing headline system ensemble on test",
+    "active_learning: missing runs/e9_active_learning/<strategy>_s<seed>.json",
+    "retraining: missing runs/retraining_e4_deberta_hier_s42/results.json",
+    "explain: missing runs/explain_e4_deberta_hier_s42/faithfulness.json"
+  ]
+}

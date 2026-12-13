@@ -1,0 +1,17 @@
+{
+  "product": {
+    "C": 16.0,
+    "class_weight": "balanced",
+    "macro_f1": 0.8054605514211886
+  },
+  "issue": {
+    "C": 16.0,
+    "class_weight": "balanced",
+    "macro_f1": 0.4467518553449339
+  },
+  "subissue": {
+    "C": 16.0,
+    "class_weight": "balanced",
+    "macro_f1": 0.308848915194068
+  }
+}

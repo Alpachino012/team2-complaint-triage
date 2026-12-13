@@ -231,3 +231,22 @@ datasets/
 *.ckpt
 *.mp4
 *.avi
+
+# model artefacts
+checkpoints/
+*.pt
+*.bin
+*.safetensors
+runs/**/preds_*.npz
+runs/*.log
+# audit trail of when the test period was scored: keep it
+!runs/test_access.log
+runs/*_smoke/
+runs/final_smoke/
+# derived by src.reproduce, copied into the deploy bundle
+runs/final/ood_state.npz
+slurm-*.out
+.hf_cache/
+# exported model bundles (src.app.export, 0.4-2 GB) and dashboard corrections
+deploy/
+feedback/
