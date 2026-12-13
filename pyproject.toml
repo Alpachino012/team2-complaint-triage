@@ -17,3 +17,6 @@ extend-exclude = ["report", "presentation", ".hf_cache", "data"]
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]
 ignore = ["E731", "B023", "B905"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["src"]
