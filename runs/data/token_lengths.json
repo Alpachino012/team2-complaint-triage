@@ -1,0 +1,48 @@
+{
+  "n_sampled": 20000,
+  "bert-base-uncased": {
+    "quantiles": {
+      "0.5": 169,
+      "0.75": 299,
+      "0.9": 509,
+      "0.95": 702,
+      "0.99": 1351
+    },
+    "mean": 246.9502,
+    "share_le_256": 0.68795,
+    "share_le_384": 0.83095,
+    "share_le_512": 0.9011,
+    "mean_len_if_truncated_512": 211.0658,
+    "tokens_per_word": 1.2113935159227358
+  },
+  "roberta-base": {
+    "quantiles": {
+      "0.5": 167,
+      "0.75": 294,
+      "0.9": 501,
+      "0.95": 693,
+      "0.99": 1335
+    },
+    "mean": 243.7095,
+    "share_le_256": 0.6936,
+    "share_le_384": 0.83505,
+    "share_le_512": 0.90445,
+    "mean_len_if_truncated_512": 208.8836,
+    "tokens_per_word": 1.1954965335876302
+  },
+  "microsoft/deberta-v3-base": {
+    "quantiles": {
+      "0.5": 159,
+      "0.75": 282,
+      "0.9": 482,
+      "0.95": 663,
+      "0.99": 1280
+    },
+    "mean": 232.9762,
+    "share_le_256": 0.71265,
+    "share_le_384": 0.84735,
+    "share_le_512": 0.9126,
+    "mean_len_if_truncated_512": 201.7913,
+    "tokens_per_word": 1.1428452297034726
+  }
+}
