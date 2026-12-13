@@ -223,7 +223,8 @@ __marimo__/
 .streamlit/secrets.toml
 
 # Datasets and weights
-data/
+# Anchored to the repository root: an unanchored data/ also matched src/data/ and runs/data/.
+/data/
 datasets/
 *.pt
 *.pth
@@ -250,3 +251,32 @@ slurm-*.out
 # exported model bundles (src.app.export, 0.4-2 GB) and dashboard corrections
 deploy/
 feedback/
+
+# LaTeX build files
+report/*.aux
+report/*.log
+report/*.out
+report/*.bbl
+report/*.blg
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz
+presentation/*.aux
+presentation/*.log
+presentation/*.nav
+presentation/*.out
+presentation/*.snm
+presentation/*.toc
+presentation/*.vrb
+presentation/*.fls
+presentation/*.fdb_latexmk
+*.synctex.gz
+
+# Paper and slides are not tracked: no LaTeX sources, generated tables or figures
+# (report.tex, generated/*.tex, figures/*.{pdf,png}, presentation.tex, compiled PDFs).
+report/**/*.tex
+report/**/*.pdf
+report/**/*.png
+presentation/**/*.tex
+presentation/**/*.pdf
+presentation/**/*.png
