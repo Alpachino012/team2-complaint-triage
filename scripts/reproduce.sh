@@ -20,6 +20,13 @@ if [ ! -f data/processed/main.parquet ] && [ ! -f data/raw/CCDB_Export_1_Decembe
   echo "missing data: put the CFPB export in data/raw/ or upload data/processed/ (README, Getting the data)" >&2
   exit 1
 fi
+if [ ! -f runs/e1_tfidf_logreg/preds_val.npz ]; then
+  echo "warning: runs/e1_tfidf_logreg/preds_val.npz is missing (prediction files are git-ignored)." >&2
+  echo "         Upload it from the laptop, or the E1 rows of the validation comparison stay empty." >&2
+fi
+# The GPU jobs read models from $PWD/.hf_cache (scripts/pipeline.sh): download into the same folder,
+# even if the terminal already sets HF_HOME to somewhere else.
+export HF_HOME="$PWD/.hf_cache"
 python -m src.models.download
 sbatch scripts/pipeline.sh
 squeue --me
