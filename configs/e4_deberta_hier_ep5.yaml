@@ -1,0 +1,10 @@
+# Step 2c: E4 trained for up to 5 epochs, stopping after one epoch without a validation gain.
+# Worth running only if the 3-epoch runs chose their last epoch (best_epoch: 3 in train_summary.json).
+# The learning rate decays linearly over all 5 epochs, so epoch 3 here is not the 3-epoch model.
+# Run on seeds 1 and 2 and compare with e4_deberta_hier_s1 / _s2:  bash scripts/submit_step2.sh
+base: configs/e4_deberta_hier.yaml
+run_name: e4_deberta_hier_ep5
+optim:
+  epochs: 5
+runtime:
+  early_stop_patience: 1

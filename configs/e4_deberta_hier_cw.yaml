@@ -1,0 +1,7 @@
+# Step 2a: E4 with square-root inverse-frequency class weights, so DeBERTa and TF-IDF (which chose
+# class_weight: balanced for all three tasks on validation) are compared on equal footing for macro-F1.
+# Run on seeds 1 and 2 and compare with e4_deberta_hier_s1 / _s2:  bash scripts/submit_step2.sh
+base: configs/e4_deberta_hier.yaml
+run_name: e4_deberta_hier_cw
+loss:
+  class_weight: sqrt_inv

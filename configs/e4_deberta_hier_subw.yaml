@@ -1,0 +1,7 @@
+# Step 2b: E4 with twice the sub-issue loss weight (0.2 -> 0.4). The sub-issue head has the most
+# classes (105) and the weakest macro-F1, but the smallest share of the loss.
+# Run on seeds 1 and 2 and compare with e4_deberta_hier_s1 / _s2:  bash scripts/submit_step2.sh
+base: configs/e4_deberta_hier.yaml
+run_name: e4_deberta_hier_subw
+loss:
+  weights: {product: 0.3, issue: 0.5, subissue: 0.4}
