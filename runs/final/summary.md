@@ -71,3 +71,8 @@ Generated 2026-12-02 22:53 by `python -m src.reproduce` from the tracked predict
 
 | Group | n | Prod. acc | Issue acc | Route acc | Issue ECE |
 |---|---|---|---|---|---|
+
+**Changes to the E4 training recipe on validation (Dec 2017), mean over the seeds; first row: the unchanged recipe on the same seeds. Macro-F1, accuracy and coverage in %; Cov@5 = largest share routed with at most 5% routing error; ECE before temperature scaling. Not scored on test.**
+
+| Recipe | Prod. F1 | Issue F1 | Sub F1 | Route acc | AURC | Cov@5 | Issue ECE |
+|---|---|---|---|---|---|---|---|

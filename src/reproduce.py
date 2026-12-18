@@ -32,7 +32,9 @@ log = get_logger("reproduce")
 
 DISPLAY = {"e1_tfidf_logreg": "E1 TF-IDF + LR", "e2_bert": "E2 BERT-base", "e2_roberta": "E2 RoBERTa-base",
            "e3_deberta_mtl": "E3 DeBERTa-v3 multi-task", "e3_deberta_issue_only": "E3 DeBERTa-v3 issue only",
-           "e4_deberta_hier": "E4 hierarchical", "e4_deberta_consistency": "E4 consistency loss"}
+           "e4_deberta_hier": "E4 hierarchical", "e4_deberta_consistency": "E4 consistency loss",
+           "e4_deberta_hier_ep5": "E4, 5 epochs", "e4_deberta_hier_cw": "E4, class-weighted loss",
+           "e4_deberta_hier_subw": "E4, sub-issue weight 0.4"}
 SYSTEMS = ("single", "mc", "ensemble")
 
 
@@ -190,6 +192,47 @@ def sec_comparison(ctx: Ctx) -> dict:
                 seed_stats[k] = {"mean": _r(v.mean()), "std": _r(v.std(ddof=1))}
         out[s] = {"rows": rows, "single_seed_spread": seed_stats, "n_seeds": len(seeds)}
     return out
+
+
+def sec_variants(ctx: Ctx) -> dict:
+    """Changes to the main training recipe (scripts/submit_step2.sh) against the unchanged recipe on the
+    same seeds. Validation only: these runs are never scored on test and are not in the deployed system."""
+    V = ctx.P.get("recipe_variants") or {}
+    seeds, main_name = V.get("seeds", []), load_config(ctx.P["main_config"])["run_name"]
+    rows, any_variant = {}, False
+    for i, path in enumerate([ctx.P["main_config"], *V.get("configs", [])]):
+        name = load_config(path)["run_name"]
+        per_seed, minutes, epochs = {}, [], []
+        for s in seeds:
+            run = f"{name}_s{s}{ctx.sfx}"
+            b = ctx.bundle(run, "val", required=False)
+            if b is None:
+                continue
+            res = _eval(ctx.frame(b), bundle_probs(b), ctx)
+            row = summarize(res)
+            at_risk = res.get("routing", {}).get("selective", {}).get("coverage_at_risk", {})
+            row.update(routing_cov3=_r(at_risk.get("0.03")), routing_cov5=_r(at_risk.get("0.05")))
+            per_seed[str(s)] = row
+            summary = ctx.runs / run / "train_summary.json"
+            if summary.exists():
+                ts = load_json(summary)
+                minutes.append(ts.get("train_minutes"))
+                epochs.append(ts.get("best_epoch"))
+        if not per_seed:
+            continue
+        any_variant = any_variant or i > 0
+        mean = {}
+        for k in next(iter(per_seed.values())):
+            v = [r[k] for r in per_seed.values() if r.get(k) is not None]
+            mean[k] = _r(np.mean(v)) if v else None
+        minutes = [m for m in minutes if m is not None]
+        rows[DISPLAY.get(name, name) + (" (unchanged)" if i == 0 else "")] = {
+            "key": "base" if i == 0 else name.removeprefix(main_name + "_"), "run_name": name,
+            "seeds": [int(s) for s in per_seed], "mean": mean, "per_seed": per_seed,
+            "train_minutes": _r(np.mean(minutes), 1) if minutes else None, "best_epochs": epochs}
+    if not any_variant:
+        raise Missing("runs/<variant>_s<seed>/preds_val.npz of the recipe_variants in configs/pipeline.yaml")
+    return {"split": "val", "seeds": seeds, "rows": rows}
 
 
 def sec_per_class(ctx: Ctx) -> dict:
@@ -542,6 +585,8 @@ def run(P: dict, smoke: bool, build_report: bool = True) -> dict:
             log.warning("section %s skipped: missing %s", name, e)
 
     section("comparison", sec_comparison, ctx)
+    if not smoke and P.get("recipe_variants"):  # the smoke chain does not train the variants
+        section("variants", sec_variants, ctx)
     section("calibration", sec_calibration, ctx)
     section("ood", sec_ood, ctx, out_dir)
     section("deploy", sec_deploy, ctx, out_dir)

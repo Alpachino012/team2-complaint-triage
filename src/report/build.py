@@ -279,6 +279,26 @@ def t_ablation(R) -> Table:
                  ["Ablation", "Metric", "Without", "With"], rows, align="llrr")
 
 
+def t_variants(R) -> Table:
+    v = get(R, "variants", default={})
+    seeds = [str(s) for s in v.get("seeds", [])]
+    rows, partial = [], []
+    for name, r in v.get("rows", {}).items():
+        m = r.get("mean", {})
+        rows.append([name, pct(m.get("product_f1")), pct(m.get("issue_f1")), pct(m.get("subissue_f1")),
+                     pct(m.get("routing_acc")), num(m.get("routing_aurc")), pct(m.get("routing_cov5")),
+                     num(m.get("issue_ece"))])
+        if len(r.get("seeds", [])) < len(seeds):
+            have = [str(s) for s in r["seeds"]]
+            partial.append(f"{tex_escape(name)}: seed{'s' if len(have) > 1 else ''} {', '.join(have)} only")
+    over = "seeds " + " and ".join(filter(None, [", ".join(seeds[:-1]), seeds[-1]])) if seeds else "the seeds"
+    return Table("variants", f"Changes to the E4 training recipe on validation (Dec 2017), mean over {over}; first row: "
+                 "the unchanged recipe on the same seeds. Macro-F1, accuracy and coverage in \\%; Cov@5 = largest share "
+                 "routed with at most 5\\% routing error; ECE before temperature scaling. Not scored on test.",
+                 ["Recipe", "Prod.\\ F1", "Issue F1", "Sub F1", "Route acc", "AURC", "Cov@5", "Issue ECE"], rows,
+                 note="; ".join(partial) or None)
+
+
 def t_per_product(R) -> Table:
     pc = get(R, "per_class", "product", default={})
     rows = [[SHORT.get(name, name), f"{r['support']:,}", pct(r["precision"]), pct(r["recall"]), pct(r["f1"])]
@@ -397,6 +417,11 @@ def macros(R) -> dict[str, str | None]:
     sp = get(R, "comparison", "test", "single_seed_spread", default={})
     m["SeedSdRoute"] = num(100 * get(sp, "routing_acc", "std"),
                            1) if get(sp, "routing_acc", "std") is not None else None
+    var = {r.get("key"): r.get("mean", {}) for r in get(R, "variants", "rows", default={}).values()}
+    for key, tag in (("base", "Base"), ("ep5", "Ep"), ("cw", "Cw"), ("subw", "Subw")):
+        v = var.get(key, {})
+        m[f"Var{tag}IssueF"], m[f"Var{tag}SubF"] = pct(v.get("issue_f1")), pct(v.get("subissue_f1"))
+        m[f"Var{tag}Route"], m[f"Var{tag}ECE"] = pct(v.get("routing_acc")), num(v.get("issue_ece"))
     dep = R.get("deployment", {})
     m["LatencyMs"] = num(get(dep, "latency_ms_median"), 0)
     m["ModelMB"] = num(get(dep, "bundle_mb"), 0)
@@ -631,7 +656,7 @@ def build(R: dict, out_dir, smoke: bool = False, pdf: bool = False) -> None:
     tables = [t_data(R), t_comparison(R, "test"), t_comparison(R, "val"), t_calibration(R), t_selective(R),
               t_business(R), t_ood(R), t_drift(R), t_al(
                   R), t_retraining(R), t_ablation(R), t_per_product(R),
-              t_groups(R)]
+              t_groups(R), t_variants(R)]
     for t in tables:
         (gen / f"tab_{t.name}.tex").write_text(t.latex(), encoding="utf-8")
     write_macros(macros(R), gen / "numbers.tex")
