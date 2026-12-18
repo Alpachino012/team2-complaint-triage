@@ -165,7 +165,7 @@ conda-meta/
 # Spyder project settings
 .spyderproject
 .spyproject
-
+results.md
 # Rope project settings
 .ropeproject
 
