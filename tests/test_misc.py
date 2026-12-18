@@ -36,7 +36,25 @@ def test_report_tables_render_with_missing_results():
                   "n_pairs": 3, "n_triples": 4, "splits": {"train_end": "a", "val_end": "b", "test_end": "c"}},
          "headline_risk": 0.03, "config_method": "ucb"}
     for t in (B.t_data(R), B.t_comparison(R, "test"), B.t_calibration(R), B.t_selective(R), B.t_ood(R),
-              B.t_drift(R), B.t_al(R), B.t_retraining(R), B.t_ablation(R)):
+              B.t_drift(R), B.t_al(R), B.t_retraining(R), B.t_ablation(R), B.t_variants(R)):
         assert "\\begin{table" in t.latex() and t.markdown()
     m = B.macros(R)
-    assert m["NRaw"] == "10" and m["CovRoute"] is None
+    assert m["NRaw"] == "10" and m["CovRoute"] is None and m["VarEpIssueF"] is None
+
+
+def test_variants_table_and_macros():
+    from src.report import build as B
+    mean = {"product_f1": 0.82, "issue_f1": 0.476, "subissue_f1": 0.291, "routing_acc": 0.583, "routing_aurc": 0.242,
+            "routing_cov5": 0.054, "issue_ece": 0.136}
+    R = {"variants": {"seeds": [1, 2], "rows": {
+        "E4 hierarchical (unchanged)": {"key": "base", "seeds": [1, 2], "mean": dict(mean, issue_f1=0.459)},
+        "E4, 5 epochs": {"key": "ep5", "seeds": [1], "mean": mean}}}}
+    t = B.t_variants(R)
+    assert len(t.rows) == 2 and t.rows[1][2] == "47.6" and "seeds 1 and 2" in t.caption
+    assert "E4, 5 epochs: seed 1 only" in t.note and "\\label{tab:variants}" in t.latex()
+    R.update(data={"n_raw": 1, "n_with_narrative": 1, "n_without_narrative": 0, "dedup_rows_dropped": 0,
+                   "dedup_rows_before": 1, "sizes": {}, "n_classes": {"product": 1, "issue": 1, "subissue": 1},
+                   "n_pairs": 1, "n_triples": 1}, headline_risk=0.03)
+    m = B.macros(R)
+    assert m["VarEpIssueF"] == "47.6" and m["VarBaseIssueF"] == "45.9" and m["VarEpECE"] == "0.136"
+    assert m["VarCwRoute"] is None

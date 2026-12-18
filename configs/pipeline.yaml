@@ -20,6 +20,16 @@ main_config: configs/e4_deberta_hier.yaml
 ensemble_seeds: [42, 1, 2, 3, 4] # first seed = the single-model run; 5 members (guide 4.2: 3-5)
 mc_dropout_passes: 10
 
+# Changes to the main training recipe, each trained on these seeds (bash scripts/submit_step2.sh) and
+# compared with main_config on the same seeds. Validation only: these runs are never scored on test and
+# are not part of the deployed system. src.reproduce reports the runs that have a preds_val.npz.
+recipe_variants:
+  seeds: [1, 2]
+  configs:
+    - configs/e4_deberta_hier_ep5.yaml
+    - configs/e4_deberta_hier_cw.yaml
+    - configs/e4_deberta_hier_subw.yaml
+
 al_config: configs/e9_active_learning.yaml
 
 retraining: # src.analysis.retraining
